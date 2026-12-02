@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authenticated Dashboard - Module 13</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-6">
+  <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-xl mt-10">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+      <h1 class="text-2xl font-bold text-indigo-400">Authenticated User Profile</h1>
+      <button id="logout-btn" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg text-sm border border-slate-700">Sign Out</button>
+    </div>
+    <div id="profile-card" class="space-y-3 text-slate-300">
+      <p><span class="text-slate-400">Username:</span> <strong id="profile-username" class="text-white">Loading...</strong></p>
+      <p><span class="text-slate-400">Email:</span> <span id="profile-email">Loading...</span></p>
+      <p><span class="text-slate-400">JWT Status:</span> <span id="jwt-status" class="text-emerald-400 font-semibold">Verified Bearer Token Active</span></p>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      window.location.href = '/login';
+    }
+
+    async function loadProfile() {
+      const res = await fetch('/users/me', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        localStorage.removeItem('access_token');
+        window.location.href = '/login';
+        return;
+      }
+      const user = await res.json();
+      document.getElementById('profile-username').textContent = user.username;
+      document.getElementById('profile-email').textContent = user.email;
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem('access_token');
+      window.location.href = '/login';
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
